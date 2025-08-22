@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>재미로 풀어보는 MBTI-TEST</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(to right top, #6d28d9, #4f46e5, #2563eb, #0ea5e9, #14b8a6);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen font-sans p-4">
+
+    <div id="app" class="w-11/12 max-w-2xl mx-auto bg-white/20 backdrop-blur-xl rounded-2xl shadow-lg border border-white/30 p-6 md:p-8 text-gray-800">
+
+        <!-- Quiz Container -->
+        <div id="quiz-container">
+            <h1 class="text-2xl md:text-3xl font-bold text-center text-white mb-6">재미로 풀어보는 MBTI-TEST</h1>
+            <div class="w-full bg-white/30 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-teal-400 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+            <div id="question-area" class="bg-white/30 p-6 rounded-lg min-h-[100px] flex items-center justify-center mb-6">
+                <p id="question" class="text-center text-lg font-semibold text-white"></p>
+            </div>
+            <div id="answers" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Result Container -->
+        <div id="result-container" class="hidden">
+            <h2 class="text-2xl md:text-3xl font-bold text-center text-white">당신의 MBTI 결과는...</h2>
+            <p id="result" class="text-5xl md:text-6xl font-black text-white text-center my-4"></p>
+            <p id="result-title" class="text-2xl font-bold text-teal-300 text-center mb-6"></p>
+            
+            <div class="space-y-4 text-left text-white">
+                <div class="bg-white/20 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg mb-2">특징</h3>
+                    <p id="result-description"></p>
+                </div>
+                <div class="bg-white/20 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg mb-2">궁합</h3>
+                    <p id="result-compatibility"></p>
+                </div>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <button onclick="showTips()" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-4 rounded-lg transition-transform transform hover:scale-105">연애 공략법 보기</button>
+                <button onclick="showExplanation()" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-4 rounded-lg transition-transform transform hover:scale-105">MBTI 성향 설명</button>
+                <button onclick="restart()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg transition-transform transform hover:scale-105 lg:col-span-3">다시 시작하기</button>
+            </div>
+        </div>
+
+        <!-- Explanation Container -->
+        <div id="explanation-container" class="hidden">
+            <h2 class="text-2xl md:text-3xl font-bold text-center text-white mb-6">MBTI 성향 설명</h2>
+            <div class="space-y-4 text-left text-white">
+                 <div class="bg-white/20 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-teal-300">E (외향) vs I (내향)</h3>
+                    <p>에너지의 방향이 어디로 향하는지를 나타냅니다. 외향형(E)은 다른 사람들과의 교류를 통해 에너지를 얻는 반면, 내향형(I)은 혼자만의 시간을 통해 에너지를 충전합니다.</p>
+                </div>
+                <div class="bg-white/20 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-teal-300">S (감각) vs N (직관)</h3>
+                    <p>정보를 어떻게 인식하고 받아들이는지를 나타냅니다. 감각형(S)은 오감을 통해 실제적이고 구체적인 정보를 선호하는 반면, 직관형(N)은 패턴과 가능성을 보고 추상적인 정보를 선호합니다.</p>
+                </div>
+                <div class="bg-white/20 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-teal-300">T (사고) vs F (감정)</h3>
+                    <p>어떻게 결정을 내리는지를 나타냅니다. 사고형(T)은 논리와 객관적인 사실을 바탕으로 판단하는 반면, 감정형(F)은 사람들과의 관계와 감정을 중요하게 생각하며 결정합니다.</p>
+                </div>
+                <div class="bg-white/20 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-teal-300">J (판단) vs P (인식)</h3>
+                    <p>어떤 생활 양식을 선호하는지를 나타냅니다. 판단형(J)은 계획적이고 체계적인 삶을 선호하는 반면, 인식형(P)은 즉흥적이고 유연한 삶을 선호합니다.</p>
+                </div>
+            </div>
+            <div class="mt-6">
+                <button onclick="showResult()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg transition-transform transform hover:scale-105">결과로 돌아가기</button>
+            </div>
+        </div>
+
+        <!-- Tips Container -->
+        <div id="tips-container" class="hidden">
+            <h2 class="text-2xl md:text-3xl font-bold text-center text-white mb-6">맞춤 연애 공략법</h2>
+            <div class="space-y-4 text-left text-white">
+                <div class="bg-white/20 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-pink-300">Fashion</h3>
+                    <p id="tip-fashion"></p>
+                </div>
+                <div class="bg-white/20 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-pink-300">Place</h3>
+                    <p id="tip-place"></p>
+                </div>
+                <div class="bg-white/20 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-pink-300">Interests</h3>
+                    <p id="tip-interests"></p>
+                </div>
+                <div class="bg-white/20 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg text-pink-300">Gesture</h3>
+                    <p id="tip-gesture"></p>
+                </div>
+            </div>
+            <div class="mt-6">
+                <button onclick="showResult()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg transition-transform transform hover:scale-105">결과로 돌아가기</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            { question: '단체 활동에 참여하면:', answers: [{ text: '에너지를 얻고 활기차진다', type: 'E' }, { text: '에너지가 소모되고 피곤해진다', type: 'I' }] },
+            { question: '새로운 사람을 만나는 자리는:', answers: [{ text: '흥미롭고 재미있다', type: 'E' }, { text: '어색하고 부담스럽다', type: 'I' }] },
+            { question: '대화할 때 주로:', answers: [{ text: '먼저 말을 시작하고 대화를 이끈다', type: 'E' }, { text: '다른 사람의 이야기를 듣는 편이다', type: 'I' }] },
+            { question: '새로운 정보를 접할 때:', answers: [{ text: '구체적이고 검증된 사실에 집중한다', type: 'S' }, { text: '숨겨진 의미와 가능성을 탐색한다', type: 'N' }] },
+            { question: '미래를 생각할 때:', answers: [{ text: '과거의 경험을 바탕으로 현실적인 계획을 세운다', type: 'S' }, { text: '다양한 가능성을 상상하며 이상적인 그림을 그린다', type: 'N' }] },
+            { question: '일을 할 때 더 중요한 것은:', answers: [{ text: '실용적이고 효율적인 방법', type: 'S' }, { text: '창의적이고 새로운 아이디어', type: 'N' }] },
+            { question: '친구가 고민을 털어놓을 때:', answers: [{ text: '객관적인 해결책을 제시해준다', type: 'T' }, { text: '따뜻하게 위로하고 공감해준다', type: 'F' }] },
+            { question: '결정을 내릴 때:', answers: [{ text: '진실과 사실에 근거하여 논리적으로 판단한다', type: 'T' }, { text: '주변 사람들과의 조화를 우선으로 고려한다', type: 'F' }] },
+            { question: '비판을 들었을 때:', answers: [{ text: '내용의 타당성을 먼저 분석한다', type: 'T' }, { text: '개인적인 공격으로 느껴져 마음이 상한다', type: 'F' }] },
+            { question: '여행을 간다면:', answers: [{ text: '목적지와 일정을 명확하게 정하고 떠난다', type: 'J' }, { text: '정해진 계획 없이 자유롭게 돌아다닌다', type: 'P' }] },
+            { question: '마감 기한이 있는 과제는:', answers: [{ text: '미리 계획을 세워 꾸준히 진행한다', type: 'J' }, { text: '마감 직전에 집중해서 처리한다', type: 'P' }] },
+            { question: '일상 생활은:', answers: [{ text: '정리정돈되고 예측 가능한 상태를 선호한다', type: 'J' }, { text: '상황에 따라 유연하게 대처하는 것을 즐긴다', type: 'P' }] }
+        ];
+        const resultsData = {
+            'INTJ': { title: '용의주도한 전략가', description: '상상력이 풍부하며 결단력이 있고, 모든 일에 계획을 세우고 상상한 바를 실현시키는 능력이 있습니다.', compatibility: '최고의 궁합: ENFP, ENTP / 안 좋은 궁합: ISFP, ESFP, ISTP, ESTP' },
+            'INTP': { title: '논리적인 사색가', description: '끊임없이 새로운 지식에 목말라 하는 혁신가 유형입니다. 분석적이고 호기심이 많으며 복잡한 문제를 해결하는 것을 즐깁니다.', compatibility: '최고의 궁합: ENTJ, ESTJ / 안 좋은 궁합: ISFJ, ESFJ, ISTJ, ESTJ' },
+            'ENTJ': { title: '대담한 통솔자', description: '타고난 리더형으로, 넘치는 카리스마와 자신감으로 공통의 목표를 실현하기 위해 다른 사람들을 이끌고 지휘합니다.', compatibility: '최고의 궁합: INFP, INTP / 안 좋은 궁합: ISFP, ESFP, ISTP, ESTP' },
+            'ENTP': { title: '뜨거운 논쟁을 즐기는 변론가', description: '지적인 도전을 두려워하지 않으며, 기존의 틀을 깨는 새로운 아이디어를 제시하는 것을 즐깁니다.', compatibility: '최고의 궁합: INFJ, INTJ / 안 좋은 궁합: ISFJ, ESFJ, ISTJ, ESTJ' },
+            'INFJ': { title: '선의의 옹호자', description: '조용하고 신비로운 분위기를 풍기며, 다른 사람에게 영감을 주는 이상주의자입니다. 공동의 선을 추구하며 다른 사람에 대한 통찰력이 뛰어납니다.', compatibility: '최고의 궁합: ENFP, ENTP / 안 좋은 궁합: ISFP, ESFP, ISTP, ESTP' },
+            'INFP': { title: '열정적인 중재자', description: '상냥한 성격의 이타주의자로, 건강하고 밝은 사회 건설에 앞장서는 낭만적인 성향을 가집니다.', compatibility: '최고의 궁합: ENFJ, ENTJ / 안 좋은 궁합: ISFJ, ESFJ, ISTJ, ESTJ' },
+            'ENFJ': { title: '정의로운 사회운동가', description: '따뜻하고 적극적이며 책임감이 강하고 사교성이 풍부합니다. 타인의 정서와 동기에 관심이 많고, 표현이 활발합니다.', compatibility: '최고의 궁합: INFP, ISFP / 안 좋은 궁합: ISTP, ESTP, ISFJ, ESFJ' },
+            'ENFP': { title: '재기발랄한 활동가', description: '열정적이고 상상력이 풍부하며, 창의적인 에너지를 바탕으로 사람들과 깊은 관계를 맺습니다.', compatibility: '최고의 궁합: INFJ, INTJ / 안 좋은 궁합: ISFJ, ESFJ, ISTJ, ESTJ' },
+            'ISTJ': { title: '청렴결백한 논리주의자', description: '사실에 근거하여 사고하며, 현실적이고 책임감이 강합니다. 변화를 싫어하고 안정적인 것을 추구합니다.', compatibility: '최고의 궁합: ESFP, ESTP / 안 좋은 궁합: INFP, ENFP, INFJ, ENFJ' },
+            'ISFJ': { title: '용감한 수호자', description: '조용하고 다정하며 성실하고, 자신에게 중요한 사람들에게 관심이 많습니다. 다른 사람을 돌보는 것을 중요하게 생각하며 안정과 조화를 추구합니다.', compatibility: '최고의 궁합: ESFP, ESTP / 안 좋은 궁합: INFP, ENFP, INFJ, ENFJ' },
+            'ESTJ': { title: '엄격한 관리자', description: '구체적이고 사실적이며, 논리와 규칙을 가지고 효율적으로 일을 진행합니다. 일을 조직하고 프로젝트를 관리하는 데 뛰어난 재능을 보입니다.', compatibility: '최고의 궁합: ISFP, ISTP / 안 좋은 궁합: INFP, ENFP, INFJ, ENFJ' },
+            'ESFJ': { title: '사교적인 외교관', description: '주변 상황이 조화롭고 화합되길 원하며, 혼자보다 타인과 같이 일하는 것을 좋아합니다. 사교적이고 다정하며, 다른 사람들과의 상호작용을 통해 편안함을 느낍니다.', compatibility: '최고의 궁합: ISFP, ISTP / 안 좋은 궁합: INFP, ENFP, INFJ, ENFJ' },
+            'ISTP': { title: '만능 재주꾼', description: '대담하고 현실적인 성향으로, 다양한 도구를 능숙하게 다루는 탐험가입니다. 상황에 대해 유연하고 융통성이 있습니다.', compatibility: '최고의 궁합: ESFJ, ESTJ / 안 좋은 궁합: INFP, ENFP, INFJ, ENFJ' },
+            'ISFP': { title: '호기심 많은 예술가', description: '항상 새로운 것을 찾아 시도하거나 도전할 준비가 되어 있는 매력 넘치는 예술가 유형입니다. 현재 순간을 즐기며 논쟁과 갈등을 싫어합니다.', compatibility: '최고의 궁합: ENFJ, ESFJ, ESTJ / 안 좋은 궁합: INFP, ENFP, INFJ, ENFJ' },
+            'ESTP': { title: '모험을 즐기는 사업가', description: '명석한 두뇌와 넘치는 에너지, 뛰어난 직관력을 가지고 있는 유형입니다. 이론보다는 실제 경험을 중시하며, 문제 해결을 위해 활동적으로 움직입니다.', compatibility: '최고의 궁합: ISFJ, ISTJ / 안 좋은 궁합: INFP, ENFP, INFJ, ENFJ' },
+            'ESFP': { title: '자유로운 영혼의 연예인', description: '사교적이고 즉흥적이며, 주변 사람들에게 즐거움을 선사하는 것을 좋아합니다. 현재를 즐기는 데 초점을 맞춥니다.', compatibility: '최고의 궁합: ISFJ, ISTJ / 안 좋은 궁합: INFP, ENFP, INFJ, ENFJ' }
+        };
+        const tipsData = {
+            'INTJ': { fashion: '미니멀하고 구조적인 디자인 (테일러드 재킷, 슬랙스)', place: '분위기 있는 와인바, 서점, 계획적인 코스의 미술관', interests: '지적인 대화, 함께 성장할 수 있는 주제, 미래 계획 공유', gesture: '직접적인 표현보단 헌신적인 행동과 비전 공유로 애정을 표현함' },
+            'INTP': { fashion: '개성을 중시하는 독특한 디자인, 편안하면서도 심플한 스타일', place: '조용한 카페, 전문 서점, 과학 박물관, 전시회', interests: '새로운 아이디어나 이론에 대한 토론, 복잡한 문제 함께 풀기', gesture: '상대의 아이디어를 지지하고 함께 탐구해주는 것' },
+            'ENTJ': { fashion: '미니멀한 수트, 간결한 라인의 코트 등 지적인 이미지 강조', place: '목표 지향적인 스포츠, 커리어 관련 강연이나 세미나', interests: '자기계발, 리더십, 함께 목표를 설정하고 달성하기', gesture: '관계의 비전을 제시하고 함께 미래를 만들어 나가는 것' },
+            'ENTP': { fashion: '편안하고 자유로운 스타일, 때로는 개성있는 독특한 디자인', place: '방탈출 카페, 스타트업 행사, 토론 클럽, 새로운 동네 탐방', interests: '지적인 토론, 새로운 아이디어 탐구, 유머와 재치있는 대화', gesture: '재치있는 농담이나 지적인 대화로 애정을 표현' },
+            'INFJ': { fashion: '차분하고 세련된 스타일 (트렌치코트, 터틀넥)', place: '조용한 카페, 의미있는 봉사활동, 소규모의 깊은 대화 모임', interests: '가치관 공유, 심리학, 철학, 인문학적 대화', gesture: '상대를 생각하는 마음이 담긴 작은 선물이나 뒤에서 조용히 감싸주는 행동' },
+            'INFP': { fashion: '자연스럽고 감각적인 스타일 (플로럴 패턴, 부드러운 소재)', place: '풍경이 아름다운 카페, 예술 공방, 독립 영화관', interests: '예술, 문화, 창작 활동, 진솔한 감정 교류', gesture: '직접 만든 플레이리스트, 그림, 편지 등 창의적인 방법으로 사랑 표현' },
+            'ENFJ': { fashion: '편안하면서도 인간미가 느껴지는 코티지 스타일, 따뜻한 느낌', place: '함께하는 봉사활동, 의미있는 캠페인, 편안한 분위기의 모임', interests: '사람들을 돕는 일, 긍정적인 변화 만들기, 깊은 유대감 형성', gesture: '연인을 최우선으로 생각하는 헌신적인 행동' },
+            'ENFP': { fashion: '밝고 유쾌한 다채로운 색상, 트렌디한 아이템 (뷔스티에, 와이드 팬츠)', place: '새로운 맛집이나 카페 탐방, 루프탑 바, 페스티벌, 즉흥 여행', interests: '새로운 경험, 사람들과의 깊은 관계 맺기, 긍정적이고 활기찬 활동', gesture: '적극적이고 열정적인 스킨십과 칭찬' },
+            'ISTJ': { fashion: '유행에 치우치지 않는 클래식하고 단정한 스타일 (셔츠, 슬랙스)', place: '박물관, 역사적인 장소, 잘 정돈된 도서관', interests: '안정적인 활동, 꾸준한 취미 공유, 약속과 계획에 기반한 활동', gesture: '말보다는 행동으로 보여주는 책임감과 신뢰' },
+            'ISFJ': { fashion: '따뜻하고 친근한 파스텔 톤, 로맨틱한 아이템 (스웨터, 플로럴 원피스)', place: '베이킹 클래스, 파인 다이닝, 아늑한 홈 데이트', interests: '상대방을 챙겨주고 도와주는 것, 정서적인 교감 나누기', gesture: '세심한 배려와 실질적인 도움으로 애정을 표현' },
+            'ESTJ': { fashion: '실용적이고 깔끔한 스타일, 무채색 위주의 기본 아이템', place: '스포츠 경기 관람, 활동적인 야외 스포츠, 계획적인 여행', interests: '자기관리, 목표 달성, 효율적인 활동, 신뢰 구축', gesture: '계획을 공유하고 함께 실행하며 관계를 이끌어 나감' },
+            'ESFJ': { fashion: '따뜻하고 부드러운 인상을 주는 클래식한 스타일', place: '지인들과 함께하는 파티, 동호회, 아기자기한 카페', interests: '사람들과 어울리기, 대화, 사회적인 활동, 조화로운 관계', gesture: '다정하고 적극적인 칭찬과 애정 표현' },
+            'ISTP': { fashion: '편안하고 활동적인 스타일 (크롭 재킷, 빈티지 데님, 스포티한 모자)', place: '실내 클라이밍, VR 스포츠, 바이크 라이딩, 푸드트럭', interests: '도구와 기술, 스릴있는 활동, 문제 해결, 자유로운 탐험', gesture: '무심한 듯 툭 문제를 해결해주거나 함께 스릴을 즐기는 행동' },
+            'ISFP': { fashion: '감각적이고 자연스러운 스타일, 예술적인 감각이 드러나는 옷', place: '캔들/도예 공방, 미술관, 익선동 같은 아기자기한 골목', interests: '예술, 음악, 미식, 아름다운 것을 경험하고 공유하기', gesture: '섬세한 감성을 담은 선물이나 함께 아름다운 풍경을 공유하는 것' },
+            'ESTP': { fashion: '편안하면서도 활동적인 스타일, 다양한 스타일을 두려움 없이 시도', place: '고카트 레이싱, 서핑, 스키 등 스릴 넘치는 액티비티', interests: '운동, 모험, 즉흥적인 활동, 사람들과의 내기나 경쟁', gesture: '함께 신나게 활동하고 유머와 재치있는 말로 즐거움을 선사' },
+            'ESFP': { fashion: '존재감을 드러내는 밝고 화려한 스타일, 개성있는 디자인', place: '댄스 클래스, 페스티벌, 파티, 분위기 좋은 핫플레이스', interests: '사람들과의 즐거운 교류, 춤과 음악, 새로운 경험, 주목받는 활동', gesture: '깜짝 선물이나 이벤트, 로맨틱하고 열정적인 표현' }
+        };
+
+        let currentQuestionIndex = 0;
+        const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+        let lastMbtiResult = '';
+
+        const quizContainer = document.getElementById('quiz-container');
+        const resultContainer = document.getElementById('result-container');
+        const explanationContainer = document.getElementById('explanation-container');
+        const tipsContainer = document.getElementById('tips-container');
+        
+        const questionEl = document.getElementById('question');
+        const answersEl = document.getElementById('answers');
+        const progressBar = document.getElementById('progress-bar');
+
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function displayQuestion() {
+            const currentQuestion = questions[currentQuestionIndex];
+            questionEl.textContent = currentQuestion.question;
+            answersEl.innerHTML = '';
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.textContent = answer.text;
+                button.className = 'w-full bg-white/40 hover:bg-white/60 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 transform hover:scale-105';
+                button.onclick = () => selectAnswer(answer.type);
+                answersEl.appendChild(button);
+            });
+            updateProgressBar();
+        }
+
+        function selectAnswer(type) {
+            scores[type]++;
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                displayQuestion();
+            } else {
+                calculateAndShowResult();
+            }
+        }
+
+        function calculateAndShowResult() {
+            let mbtiResult = '';
+            mbtiResult += scores.E >= scores.I ? 'E' : 'I';
+            mbtiResult += scores.S >= scores.N ? 'S' : 'N';
+            mbtiResult += scores.T >= scores.F ? 'T' : 'F';
+            mbtiResult += scores.J >= scores.P ? 'J' : 'P';
+            lastMbtiResult = mbtiResult;
+
+            const resultData = resultsData[mbtiResult];
+            document.getElementById('result').textContent = mbtiResult;
+            document.getElementById('result-title').textContent = resultData.title;
+            document.getElementById('result-description').textContent = resultData.description;
+            document.getElementById('result-compatibility').textContent = resultData.compatibility;
+
+            const tipData = tipsData[mbtiResult];
+            document.getElementById('tip-fashion').textContent = tipData.fashion;
+            document.getElementById('tip-place').textContent = tipData.place;
+            document.getElementById('tip-interests').textContent = tipData.interests;
+            document.getElementById('tip-gesture').textContent = tipData.gesture;
+            
+            showResult();
+        }
+
+        function showQuiz() {
+            quizContainer.classList.remove('hidden');
+            resultContainer.classList.add('hidden');
+            explanationContainer.classList.add('hidden');
+            tipsContainer.classList.add('hidden');
+        }
+
+        function showResult() {
+            quizContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            explanationContainer.classList.add('hidden');
+            tipsContainer.classList.add('hidden');
+        }
+
+        function showExplanation() {
+            quizContainer.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            explanationContainer.classList.remove('hidden');
+            tipsContainer.classList.add('hidden');
+        }
+
+        function showTips() {
+            quizContainer.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            explanationContainer.classList.add('hidden');
+            tipsContainer.classList.remove('hidden');
+        }
+        
+        function restart() {
+            currentQuestionIndex = 0;
+            for(const key in scores) { scores[key] = 0; }
+            lastMbtiResult = '';
+            showQuiz();
+            displayQuestion();
+        }
+
+        // Initial load
+        restart();
+    </script>
+</body>
+</html>
